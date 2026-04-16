@@ -71,7 +71,7 @@ const hasData = Object.keys(analytics).length > 0;
       </div>
 
       <div style={{ color: '#475569', lineHeight: 1.8 }}>
-        Aguardando telemetria analítica MQTT para o CPS selecionado.
+        Awaiting MQTT analytics telemetry for the selected CPS.
       </div>
 
       <div
