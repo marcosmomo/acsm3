@@ -14,7 +14,7 @@ export default function CPSAnalyticsFromContext({
   cpsId = getActiveAcsmConfig().defaultCpsId,
   title = 'OEE & Learning',
 }) {
-  const { cpsAnalytics = {} } = useCPSContext();
+  const { cpsAnalytics = {}, cpsAdaptiveIntelligence = {} } = useCPSContext();
 
   const analytics = cpsAnalytics[cpsId] || {};
 const hasData = Object.keys(analytics).length > 0;
@@ -111,7 +111,12 @@ const hasData = Object.keys(analytics).length > 0;
 
   return (
     <div style={{ marginBottom: 12 }}>
-      <CPSAnalyticsPanel cpsId={cpsId} analytics={analytics} title={title} />
+      <CPSAnalyticsPanel
+        cpsId={cpsId}
+        analytics={analytics}
+        title={title}
+        adaptiveIntelligence={cpsAdaptiveIntelligence?.[String(cpsId || '').toLowerCase().replace(/[^a-z0-9]/g, '')] || cpsAdaptiveIntelligence?.[cpsId]}
+      />
     </div>
   );
 }
