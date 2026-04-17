@@ -1,0 +1,112 @@
+[
+  {
+    "id": "acsm3_feedback_tab",
+    "type": "tab",
+    "label": "ACSM3 Supply Chain Feedback",
+    "disabled": false,
+    "info": "Receives Supply Chain feedback for acsm3, normalizes it, and republishes internally."
+  },
+  {
+    "id": "acsm3_feedback_broker",
+    "type": "mqtt-broker",
+    "name": "HiveMQ Supply Chain",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {}
+  },
+  {
+    "id": "acsm3_feedback_in",
+    "type": "mqtt in",
+    "z": "acsm3_feedback_tab",
+    "name": "Supply Chain feedback acsm3",
+    "topic": "supplychain/feedback/acsm3",
+    "qos": "0",
+    "datatype": "auto",
+    "broker": "acsm3_feedback_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 210,
+    "y": 120,
+    "wires": [
+      [
+        "acsm3_normalize_feedback"
+      ]
+    ]
+  },
+  {
+    "id": "acsm3_normalize_feedback",
+    "type": "function",
+    "z": "acsm3_feedback_tab",
+    "name": "Normalize Supply Chain Feedback",
+    "func": "function parsePayload(payload) {\n    if (!payload) return null;\n    if (typeof payload === \"string\") {\n        try { return JSON.parse(payload); } catch (err) { return null; }\n    }\n    if (Buffer.isBuffer(payload)) {\n        try { return JSON.parse(payload.toString()); } catch (err) { return null; }\n    }\n    return typeof payload === \"object\" ? payload : null;\n}\n\nconst payload = parsePayload(msg.payload);\nconst acsmId = \"acsm3\";\n\nif (!payload || payload.messageType !== \"supply_chain_feedback\") {\n    node.warn(\"Invalid supply_chain_feedback payload ignored.\");\n    return null;\n}\n\nmsg.topic = \"acsm3/chain/feedback\";\nmsg.payload = {\n    schemaVersion: payload.schemaVersion || \"1.0\",\n    messageType: \"normalized_supply_chain_feedback\",\n    source: payload.source || \"supply_chain\",\n    target: acsmId,\n    ts: payload.ts || Date.now(),\n    timestamp: payload.timestamp || new Date().toISOString(),\n    correlationId: payload.correlationId || \"\",\n    globalAssessment: payload.globalAssessment || null,\n    globalDirectives: payload.globalDirectives || null,\n    local: payload.perACSMFeedback ? payload.perACSMFeedback[acsmId] || null : null,\n    raw: payload\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 520,
+    "y": 120,
+    "wires": [
+      [
+        "acsm3_feedback_out",
+        "acsm3_feedback_debug"
+      ]
+    ]
+  },
+  {
+    "id": "acsm3_feedback_out",
+    "type": "mqtt out",
+    "z": "acsm3_feedback_tab",
+    "name": "Publish acsm3/chain/feedback",
+    "topic": "acsm3/chain/feedback",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "acsm3_feedback_broker",
+    "x": 850,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "acsm3_feedback_debug",
+    "type": "debug",
+    "z": "acsm3_feedback_tab",
+    "name": "Normalized acsm3 feedback",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 850,
+    "y": 150,
+    "wires": []
+  }
+]
